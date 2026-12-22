@@ -38,7 +38,7 @@
       "source": "scn/a04.txt.scn"
     },
     "a05.txt": {
-      "chars": 14029,
+      "chars": 14030,
       "empty_texts": 0,
       "hash": "815d9fc91cf3f1b355c41d80dab1a452",
       "messages": 674,
@@ -56,7 +56,7 @@
       "source": "scn/a06.txt.scn"
     },
     "a07.txt": {
-      "chars": 11401,
+      "chars": 11402,
       "empty_texts": 0,
       "hash": "329ff0678197632520f36790207cb69e",
       "messages": 594,
@@ -110,7 +110,7 @@
       "source": "scn/a12.txt.scn"
     },
     "a13.txt": {
-      "chars": 14164,
+      "chars": 14151,
       "empty_texts": 0,
       "hash": "d3f711643881093393701e2a440d3ceb",
       "messages": 857,
@@ -119,7 +119,7 @@
       "source": "scn/a13.txt.scn"
     },
     "a14.txt": {
-      "chars": 15301,
+      "chars": 15291,
       "empty_texts": 0,
       "hash": "61b942e00d5af8b62ec9b169f5e5c566",
       "messages": 871,
@@ -137,7 +137,7 @@
       "source": "scn/a15.txt.scn"
     },
     "a16.txt": {
-      "chars": 4100,
+      "chars": 4101,
       "empty_texts": 0,
       "hash": "d4420ca48b17b9acaadd5e38e3172f05",
       "messages": 235,
@@ -146,7 +146,7 @@
       "source": "scn/a16.txt.scn"
     },
     "a17.txt": {
-      "chars": 5435,
+      "chars": 5426,
       "empty_texts": 0,
       "hash": "d9336956972fe10da004fe8b98efdb93",
       "messages": 311,
@@ -159,7 +159,7 @@
   "source": "unencrypted.xp3",
   "source_kind": "xp3",
   "totals": {
-    "chars": 168839,
+    "chars": 168810,
     "messages": 9327,
     "scripts": 17,
     "selects": 9

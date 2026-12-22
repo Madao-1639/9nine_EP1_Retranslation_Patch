@@ -413,7 +413,7 @@
 {"script": "a06.txt.scn", "scene": 2, "label": "*a06_1_a", "row": 7, "speaker": null, "name": null, "text": "这个人……尽管言谈举止温文尔雅，感觉不到敌意……。", "plain": [], "flag": 64}
 {"script": "a06.txt.scn", "scene": 2, "label": "*a06_1_a", "row": 8, "speaker": null, "name": null, "text": "其实是个相当危险的人物吧？", "plain": [], "flag": 64}
 {"script": "a06.txt.scn", "scene": 2, "label": "*a06_1_a", "row": 9, "speaker": "都", "name": "都", "text": "「请问需要倒水吗？」", "plain": [], "flag": 64}
-{"script": "a06.txt.scn", "scene": 2, "label": "*a06_1_a", "row": 10, "speaker": null, "name": null, "text": "是察觉到了异样了吧\\。n九条来到桌边，担心地瞥了我一眼。", "plain": ["是察觉到了异样了吧\\。n九条来到桌边，担心地瞥了我一眼。", "是察觉到了异样了吧\\。n九条来到桌边，担心地瞥了我一眼。"], "flag": 80}
+{"script": "a06.txt.scn", "scene": 2, "label": "*a06_1_a", "row": 10, "speaker": null, "name": null, "text": "是察觉到了异样了吧。\\n九条来到桌边，担心地瞥了我一眼。", "plain": ["是察觉到了异样了吧。九条来到桌边，担心地瞥了我一眼。", "是察觉到了异样了吧。九条来到桌边，担心地瞥了我一眼。"], "flag": 80}
 {"script": "a06.txt.scn", "scene": 2, "label": "*a06_1_a", "row": 11, "speaker": "翔", "name": "翔", "text": "「不，不用了（没事了）。多谢。」", "plain": [], "flag": 64}
 {"script": "a06.txt.scn", "scene": 2, "label": "*a06_1_a", "row": 12, "speaker": null, "name": null, "text": "虽然不能明面上回应，但借拒绝倒水\\n我传达了自己的无恙。", "plain": ["虽然不能明面上回应，但借拒绝倒水我传达了自己的无恙。", "虽然不能明面上回应，但借拒绝倒水我传达了自己的无恙。"], "flag": 64}
 {"script": "a06.txt.scn", "scene": 2, "label": "*a06_1_a", "row": 13, "speaker": null, "name": null, "text": "九条说着『打扰了』，低下头去，回到原处。", "plain": [], "flag": 64}

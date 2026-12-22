@@ -1,4 +1,4 @@
-"""`tool/mdf.plain_variants()` 的回归测试：单元用例 + 官方数据 oracle。
+"""`tool/mdf.plain_variants()` 的回归测试：单元用例、简中语料与官方数据 oracle。
 
 用途：`plain` / `plain2` 两个槽的语义（读音版 / 基字版）是从官方 scn 反推出来的，
 规则改动必须重跑本脚本，命中数不是 4839/4839 就说明改坏了。
@@ -9,7 +9,8 @@
 
 判据：
   1. 单元用例全过（含 ruby、控制码、`\\n`、颜色标记）；
-  2. 官方 17 个 scn 的 **全部 4839 个 arity-4 语言块**逐值吻合。
+  2. 简中对白和选项不得有残缺的控制码或换行符，已有 plain 必须与正文一致。
+  3. 提供官方脚本时，17 个 scn 的 **全部 4839 个 arity-4 语言块**逐值吻合。
 
 退出码 0 = 全过。
 """
@@ -21,7 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from tool import mdf
+from tool import mdf, textset
 
 NL = mdf.NEWLINE
 
@@ -29,6 +30,7 @@ NL = mdf.NEWLINE
 CASES = [
     ("abc", "abc", "abc"),
     ("a" + NL + "b", "ab", "ab"),
+    ("因为100％的私心。", "因为100％的私心。", "因为100％的私心。"),
     # ruby：`[よみ,N]` + 后随 N+1 个基字
     ("俺の『[しろみつがわ,3]白巳津川』が" + NL + "スポンサー",
      "俺の『しろみつがわ』がスポンサー", "俺の『白巳津川』がスポンサー"),
@@ -54,6 +56,23 @@ def main() -> int:
             print(f"FAIL {got!r}")
             print(f"     期望 {(want_read, want_base)!r}")
     print(f"\n单元用例：{len(CASES) - bad}/{len(CASES)} 通过")
+
+    for kind, expected in ((textset.MESSAGES, 9327), (textset.SELECTS, 9)):
+        count = 0
+        for row in textset.iter_records("resource/chs_text", kind):
+            count += 1
+            text = row["text"]
+            plain = mdf.plain_variants(text)
+            key = row.get("row", row.get("index"))
+            if any(c in plain[1] for c in "\\%\r\n"):
+                print(f"行内标记异常 {row['script']} scene{row['scene']} {kind}[{key}]")
+                bad += 1
+            if row.get("plain") and tuple(row["plain"]) != plain:
+                print(f"plain 不符 {row['script']} scene{row['scene']} {kind}[{key}]")
+                bad += 1
+        print(f"简中 {kind}：{count}/{expected}")
+        if count != expected:
+            bad += 1
 
     scn_dir = "resource/official_scn/scn"
     if not os.path.isdir(scn_dir):

@@ -13,7 +13,7 @@
 {"script": "a16.txt.scn", "scene": 0, "label": "*start", "row": 12, "speaker": null, "name": null, "text": "那个男人曾经是『阿揭斯塔之叶』的管理员。", "plain": [], "flag": 72}
 {"script": "a16.txt.scn", "scene": 0, "label": "*start", "row": 13, "speaker": null, "name": null, "text": "然后，他确实和香坂学姐有交情，\\n见过好几次。", "plain": ["然后，他确实和香坂学姐有交情，见过好几次。", "然后，他确实和香坂学姐有交情，见过好几次。"], "flag": 72}
 {"script": "a16.txt.scn", "scene": 0, "label": "*start", "row": 14, "speaker": null, "name": null, "text": "我觉得……香坂学姐并不知道这个男的是石化的犯人。", "plain": ["我觉得……香坂学姐并不知道这个男的是石化的犯人。", "我觉得……香坂学姐并不知道这个男的是石化的犯人。"], "flag": 72}
-{"script": "a16.txt.scn", "scene": 0, "label": "*start", "row": 15, "speaker": null, "name": null, "text": "她貌似受到了极大的打击导致连对话都无法进行，\\我只能从她的样子来判断。", "plain": ["她貌似受到了极大的打击导致连对话都无法进行，\\我只能从她的样子来判断。", "她貌似受到了极大的打击导致连对话都无法进行，\\我只能从她的样子来判断。"], "flag": 72}
+{"script": "a16.txt.scn", "scene": 0, "label": "*start", "row": 15, "speaker": null, "name": null, "text": "她貌似受到了极大的打击导致连对话都无法进行，\\n我只能从她的样子来判断。", "plain": ["她貌似受到了极大的打击导致连对话都无法进行，我只能从她的样子来判断。", "她貌似受到了极大的打击导致连对话都无法进行，我只能从她的样子来判断。"], "flag": 72}
 {"script": "a16.txt.scn", "scene": 0, "label": "*start", "row": 16, "speaker": null, "name": null, "text": "还有一个。帽衫的女性，至今不知道她是谁。", "plain": [], "flag": 72}
 {"script": "a16.txt.scn", "scene": 0, "label": "*start", "row": 17, "speaker": null, "name": null, "text": "于是……那个男人，就成了最后的受害者。", "plain": [], "flag": 72}
 {"script": "a16.txt.scn", "scene": 0, "label": "*start", "row": 18, "speaker": null, "name": null, "text": "没有新的牺牲者出现，石化事件……就此结束。", "plain": [], "flag": 64}

@@ -36,7 +36,11 @@ mamba run -n GalRev python script/verify_extract.py --base resource/official_jp 
 ```
 **判据**：17/17 脚本行数、场景标签、行键、选择支全部一致，问题项 **0**；`resource/verify/endlines.json` 是每脚本末尾 3 行的对照，17 个脚本的末行语义一一对应（如 `a16` 末行 `%p-1;%fＭＳ ゴシック;` 控制码两侧同形）。依据：`script/verify_extract.py`、`resource/verify/endlines.json`。
 
-*已知差异（非错误）*：民汉正文 `\n` 比官方日文少 498 处（简中重排段落），ruby 少 3 处。
+简中正文有 2,348 个换行，比日文少 495 个，ruby 少 3 处。统计见 `resource/verify/report.json` 的 `markup_target` 和 `markup_base`。
+
+运行 `python script/verify_plain.py` 检查 9,327 条简中对白和 9 个选项。去掉有效标记后不能残留反斜杠、半角百分号或实际换行，已有的两份纯文本须分别与正文推导值一致。即使本地没有官方脚本，语料检查也会执行。
+
+回归时复查 `a05:22` 的字体复位、`a06:416`、`a07:347` 和 `a16:16` 的换行，以及 `a11:181` 中的 `100％的私心。`。位置为 `resource/chs_text/scripts/<脚本名>.txt.jsonl` 的行号。游戏内分别检查新出现的正文与回看，确保换行后没有多余字母，百分号后的文字和引号完整。
 
 ## 4. 四轨产物（`script/extend_lang.py`）
 
