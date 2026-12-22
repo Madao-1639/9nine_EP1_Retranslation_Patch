@@ -62,6 +62,20 @@ mamba run -n GalRev python script/verify_lang4.py --official resource/official_s
 
 **判据**：同 `ui-textures.md` §7 的五条（只动目标 chunk / 回读逐像素一致 / 幂等 / 窗口外零改动 / 设置名与 `help_conf_sc.txt` 顺序对得上）；另，容器零改动往返逐字节一致（v2 布局依据 `file-formats.md` §5.3）。
 
+从仓库根目录独立检查简中贴图的 TLG5 平面长度和标记。
+
+```python
+from pathlib import Path
+from script.verify_ui_sc import check_tlg5
+
+files = sorted(Path("resource/ui_sc/uipsd/sc").glob("*.pimg"))
+assert len(files) == 21
+errors = [e for p in files for e in check_tlg5(p.name, p.read_bytes())]
+assert not errors, errors
+```
+
+在 `8e76f5e` 的原始资源上，`message_sc.pimg` 有 27 条不符合建议写法的压缩记录。重编码后 21 个 PIMG 中 37 张 TLG5 的 2,032 个平面全部通过。以 `v1.3.3` 为底包，替换时先备份旧 `patch3.xp3` 供对照回退。新包只更新 `uipsd/sc/message_sc.pimg`，其余 45 个条目的内容逐字节相同。实机仍需单独验证读档、回看、推进和退出。
+
 ## 6. 打包（`script/build_patch.py`）
 
 ```powershell

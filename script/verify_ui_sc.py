@@ -19,6 +19,7 @@
 4. 文本里没有残留繁中专用字（内置常用字表，只作粗筛线索）
 5. 钩子里有 UI 子域注册（`patch3.xp3>main/`、`>uipsd/sc/`、`>image/`）、
    `LoadSysLangText("syslangtext_", ".ini", ["sc"])`，且没有探针
+6. PIMG 内的 TLG5 仅在压缩后变短时才用压缩标记，原始平面长度必须与尺寸相符
 
 依据：语言变体名与加载链见 `doc/engine-mechanics.md`「UI 文案」。
 """
@@ -28,12 +29,13 @@ from __future__ import annotations
 import argparse
 import mmap
 import os
+import struct
 import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from tool import krkr_text, xp3
+from tool import krkr_text, pimg, tlg, xp3
 
 PROT = 0x80000000
 
@@ -121,6 +123,41 @@ def corpus_files(root: str) -> list[tuple[str, bytes]]:
     return out
 
 
+def check_tlg5(rel: str, raw: bytes) -> list[str]:
+    problems = []
+    container = pimg.open_pimg(raw)
+    for i in range(len(container)):
+        data = container.resource_bytes(i)
+        hdr = tlg.header(data)
+        if hdr.kind != tlg.KIND_TLG5:
+            continue
+        if hdr.data_offset + 4 > len(data):
+            raise ValueError(f"{rel} chunk {i} @{hdr.data_offset:#x} 缺少 TLG5 块高")
+        bh, = struct.unpack_from("<I", data, hdr.data_offset)
+        if not (hdr.width and hdr.height and bh):
+            raise ValueError(f"{rel} chunk {i} @{hdr.data_offset:#x} TLG5 尺寸或块高为零")
+        pos = hdr.data_offset + 4 + 4 * ((hdr.height + bh - 1) // bh)
+        for y in range(0, hdr.height, bh):
+            block_start = pos
+            raw_size = min(bh, hdr.height - y) * hdr.width
+            for c in range(hdr.colors):
+                if pos + 5 > len(data):
+                    raise ValueError(f"{rel} chunk {i} @{pos:#x} 缺少 TLG5 平面头")
+                mark, size = struct.unpack_from("<BI", data, pos)
+                if pos + 5 + size > len(data):
+                    raise ValueError(f"{rel} chunk {i} @{pos:#x} TLG5 平面数据不完整")
+                if not ((mark == 0 and 0 < size < raw_size) or (mark == 1 and size == raw_size)):
+                    problems.append(f"{rel} chunk {i} y={y} 平面 {c} @{pos:#x} "
+                                    f"mark={mark} size={size} 原长={raw_size}")
+                pos += 5 + size
+            expected, = struct.unpack_from("<I", data, hdr.data_offset + 4 + 4 * (y // bh))
+            if pos - block_start != expected:
+                problems.append(f"{rel} chunk {i} @{block_start:#x} TLG5 块长与表不符")
+        if pos != len(data) and not hdr.wrapped:
+            problems.append(f"{rel} chunk {i} 结束偏移 {pos:#x} 与长度 {len(data):#x} 不符")
+    return problems
+
+
 def parse_ini(text: str):
     """返回 [(section, key)] 顺序表；`!section` 切换节，`#` 注释与空行忽略。"""
     seq = []
@@ -174,6 +211,8 @@ def main(argv=None) -> int:
             problems.append(f"patch3.xp3 缺 {rel}")
         elif entry != raw:
             problems.append(f"patch3.xp3 内容不一致 {rel}")
+        elif rel.lower().endswith(".pimg"):
+            problems.extend(check_tlg5(rel, raw))
     texts = {rel: raw for rel, raw in corpus if rel.lower().endswith((".ini", ".txt", ".func"))}
 
     # 2) syslangtext 结构不变
