@@ -36,7 +36,11 @@ mamba run -n GalRev python script/verify_extract.py --base resource/official_jp 
 ```
 **判据**：17/17 脚本行数、场景标签、行键、选择支全部一致，问题项 **0**；`resource/verify/endlines.json` 是每脚本末尾 3 行的对照，17 个脚本的末行语义一一对应（如 `a16` 末行 `%p-1;%fＭＳ ゴシック;` 控制码两侧同形）。依据：`script/verify_extract.py`、`resource/verify/endlines.json`。
 
-*已知差异（非错误）*：民汉正文 `\n` 比官方日文少 498 处（简中重排段落），ruby 少 3 处。
+简中正文有 2,348 个换行，比日文少 495 个，ruby 少 3 处。统计见 `resource/verify/report.json` 的 `markup_target` 和 `markup_base`。
+
+运行 `python script/verify_plain.py` 检查 9,327 条简中对白和 9 个选项。去掉有效标记后不能残留反斜杠、半角百分号或实际换行，已有的两份纯文本须分别与正文推导值一致。即使本地没有官方脚本，语料检查也会执行。
+
+回归时复查 `a05:22` 的字体复位、`a06:416`、`a07:347` 和 `a16:16` 的换行，以及 `a11:181` 中的 `100％的私心。`。位置为 `resource/chs_text/scripts/<脚本名>.txt.jsonl` 的行号。游戏内分别检查新出现的正文与回看，确保换行后没有多余字母，百分号后的文字和引号完整。
 
 ## 4. 四轨产物（`script/extend_lang.py`）
 
@@ -61,6 +65,20 @@ mamba run -n GalRev python script/verify_lang4.py --official resource/official_s
 3. `tool/tlg.encode()` 出 TLG5（`kind` 只能是 TLG5），`tool/pimg.py` 的 `replace_resources()` 写回目标 chunk（布局见 `file-formats.md` §5.3；v2 的阵列字段宽度由工具按需自动加宽，头部两个偏移跟着推）。
 
 **判据**：同 `ui-textures.md` §7 的五条（只动目标 chunk / 回读逐像素一致 / 幂等 / 窗口外零改动 / 设置名与 `help_conf_sc.txt` 顺序对得上）；另，容器零改动往返逐字节一致（v2 布局依据 `file-formats.md` §5.3）。
+
+从仓库根目录独立检查简中贴图的 TLG5 平面长度和标记。
+
+```python
+from pathlib import Path
+from script.verify_ui_sc import check_tlg5
+
+files = sorted(Path("resource/ui_sc/uipsd/sc").glob("*.pimg"))
+assert len(files) == 21
+errors = [e for p in files for e in check_tlg5(p.name, p.read_bytes())]
+assert not errors, errors
+```
+
+在 `8e76f5e` 的原始资源上，`message_sc.pimg` 有 27 条不符合建议写法的压缩记录。重编码后 21 个 PIMG 中 37 张 TLG5 的 2,032 个平面全部通过。以 `v1.3.3` 为底包，替换时先备份旧 `patch3.xp3` 供对照回退。新包只更新 `uipsd/sc/message_sc.pimg`，其余 45 个条目的内容逐字节相同。实机仍需单独验证读档、回看、推进和退出。
 
 ## 6. 打包（`script/build_patch.py`）
 
