@@ -230,9 +230,11 @@ TLG6 的参考实现（GARbro `ImageTLG.cs` 的 `ReadV6`）里有两处**不是�
 
 ⇒ 规则：**移植这类「表驱动 + 隐含前置变换」的解码器时，先找一个能逐像素对拍的参考实现**（本项目用 GARbro 的 `TlgFormat.Read` 经 PowerShell 调 .NET，8~17 张跨页样本逐像素比对），再谈优化。只比对「图看起来对不对」会漏掉块状色斑这种系统性错误。
 
-### 18.1 TLG5 的原始平面与压缩状态
+### 18.1 TLG5 压缩平面的固定缓冲与「无收益仍写压缩」
 
-编码器对每个平面先试压。压缩后更大或等长时必须保留旧滑窗和游标，否则后续压缩平面会引用解码端从未写入的数据。只验证像素往返会漏掉不符合参考写入规则的平面。打包脚本会原样复制预制 PIMG，修正编码器后还要重新编码受影响的图层。使用 `script/verify_ui_sc.py` 中的 `check_tlg5()` 检查打包用的贴图，见 `acceptance-criteria.md` §5.5。
+旧编码器对每个平面无条件写 `mark=0` + LZSS 流，即使压缩后比原长更大。解码器能解这种流（像素完全正确），但 krkrz 的 `TVPLoadTLG5` 把压缩平面读进固定大小的 `inbuf`（`blockheight * width + 10`，`LoadTLG.cpp` L84），`size` 超过它就 `ReadBuffer` 堆溢出（本作 `message_sc.pimg` 有 27 个无收益平面，其中 15 个超过缓冲上限、最多越界 29 字节），表现为运行一段时间后在图形/音频/脚本等无关路径随机崩溃。只验证像素往返发现不了这类问题。
+
+写入端规则（`SaveTLG5.cpp` L364-L384）：试压前 `Store()` 滑窗，`wrote < inp` 才写 `mark=0`；否则 `Restore()` 并写 `mark=1` 原始平面。解码端对 `mark=1` 的平面不推进滑窗，所以编码端回退时也必须保留试压前的滑窗与游标。判据：`script/verify_ui_sc.py` 的 `check_tlg5()`（21 个 PIMG / 37 张 TLG5 / 2,032 个平面全部通过），见 `acceptance-criteria.md` §5.5。
 
 ## 19. Enigma Virtual Box：两个 offset 基准与一个「回退 1 字节」
 

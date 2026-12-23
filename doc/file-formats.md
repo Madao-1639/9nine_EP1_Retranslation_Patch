@@ -140,8 +140,8 @@ blocksize[nblocks] u32 × nblocks
 
 - 平面数据是「行差分 + 颜色相关」：`g` 直接累加，`b`/`r` 先加 `g` 再累加，累加值再加**上一行**
   同列像素；alpha 单独累加。首行与其它行一样以 0 为基准（GARbro 的首行 alpha 写死 `0xff`是移植偏差，引擎实测按 0 基准）。
-- 每个平面的原长为图宽乘以本块实际行数。仅在试压结果严格短于原长时写 `mark=0` 并提交滑窗与游标。否则写 `mark=1` 和原始数据，滑窗与游标保持试压前的状态。见 [吉里吉里写入实现](https://github.com/krkrz/krkrz/blob/794880d56781b1122f39af77ab61069d4d80f3c7/visual/SaveTLG5.cpp#L364-L384) 和 `tool/tlg.py` 的 `encode()`。
-- 压缩平面间连续复用 4096 字节的 LZSS 滑窗，匹配允许与当前位置重叠。
+- 每个平面的原长为图宽乘以本块实际行数。写入端仅在试压结果严格短于原长时写 `mark=0` 并提交滑窗与游标；否则写 `mark=1` 和原始数据，滑窗与游标保持试压前的状态（[SaveTLG5.cpp](https://github.com/krkrz/krkrz/blob/794880d56781b1122f39af77ab61069d4d80f3c7/visual/SaveTLG5.cpp#L364-L384)、`tool/tlg.py` 的 `encode()`）。解码端把压缩平面读进固定缓冲 `inbuf = blockheight * width + 10`，所以 `mark=0` 的 `size` 必须严格小于原长，否则会堆溢出（[LoadTLG.cpp](https://github.com/krkrz/krkrz/blob/794880d56781b1122f39af77ab61069d4d80f3c7/visual/LoadTLG.cpp#L84-L100)）。`script/verify_ui_sc.py` 的 `check_tlg5()` 校验这一契约。
+- 压缩平面间连续复用 4096 字节的 LZSS 滑窗，匹配允许与当前位置重叠；`mark=1` 的原始平面不推进滑窗。
 - `colors` 是 3（BGR）或 4（BGRA）；TLG5 内部通道顺序是 **BGRA**。
 
 **外壳**：TLG5 与 TLG6 都可能被包在 `TLG0.0\0sds\x1a` 里（15 字节，其后从 +15 起才是裸 TLG）。第 4 作民汉素材的 1280×720 背景就是「外壳 + TLG5」；`tool/tlg.py` 的 `decode()` 自动跳过外壳。
