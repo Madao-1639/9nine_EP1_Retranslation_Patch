@@ -9,7 +9,8 @@
 
 判据：
   1. 单元用例全过（含 ruby、控制码、`\\n`、颜色标记）；
-  2. 简中对白和选项不得有残缺的控制码或换行符，已有 plain 必须与正文一致。
+  2. 简中对白和选项不得有残缺的控制码或换行符，已有 plain 必须与正文一致；
+     各脚本与总计的条数、字符数必须与 `resource/chs_text/_index.json` 一致。
   3. 提供官方脚本时，17 个 scn 的 **全部 4839 个 arity-4 语言块**逐值吻合。
 
 退出码 0 = 全过。
@@ -17,6 +18,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 
@@ -73,6 +75,41 @@ def main() -> int:
         print(f"简中 {kind}：{count}/{expected}")
         if count != expected:
             bad += 1
+
+    # 语料统计必须与 _index.json 一致（字符数/条数随改文本同步更新）
+    index_path = "resource/chs_text/_index.json"
+    script_dir = "resource/chs_text/scripts"
+    if os.path.exists(index_path):
+        with open(index_path, encoding="utf-8") as fp:
+            index = json.load(fp)
+        index_bad = bad
+        names = sorted({f[:-6] for f in os.listdir(script_dir)
+                        if f.endswith(".jsonl") and not f.endswith(".selects.jsonl")})
+        if names != sorted(index.get("scripts", {})):
+            print(f"_index 脚本清单不符：语料 {names} / index {sorted(index.get('scripts', {}))}")
+            bad += 1
+        totals = {"scripts": 0, "messages": 0, "selects": 0, "chars": 0}
+        for name in names:
+            rows = textset.records_for("resource/chs_text", name, textset.MESSAGES)
+            sels = textset.records_for("resource/chs_text", name, textset.SELECTS)
+            got = {
+                "messages": len(rows),
+                "selects": len(sels),
+                "chars": sum(len(r["text"] or "") for r in rows),
+            }
+            want = index.get("scripts", {}).get(name, {})
+            for k, v in got.items():
+                if want.get(k) != v:
+                    print(f"_index 统计不符 {name}.{k}：index={want.get(k)} 语料={v}")
+                    bad += 1
+            totals["scripts"] += 1
+            for k in ("messages", "selects", "chars"):
+                totals[k] += got[k]
+        for k, v in totals.items():
+            if index.get("totals", {}).get(k) != v:
+                print(f"_index totals.{k}：index={index.get('totals', {}).get(k)} 语料={v}")
+                bad += 1
+        print(f"_index 统计：{'一致' if bad == index_bad else '存在不符'}")
 
     scn_dir = "resource/official_scn/scn"
     if not os.path.isdir(scn_dir):

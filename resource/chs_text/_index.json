@@ -110,7 +110,7 @@
       "source": "scn/a12.txt.scn"
     },
     "a13.txt": {
-      "chars": 14151,
+      "chars": 14153,
       "empty_texts": 0,
       "hash": "d3f711643881093393701e2a440d3ceb",
       "messages": 857,
@@ -159,7 +159,7 @@
   "source": "unencrypted.xp3",
   "source_kind": "xp3",
   "totals": {
-    "chars": 168810,
+    "chars": 168812,
     "messages": 9327,
     "scripts": 17,
     "selects": 9
