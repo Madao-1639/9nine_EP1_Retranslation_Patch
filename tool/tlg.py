@@ -230,6 +230,9 @@ def _decode5(data: bytes) -> "Image":
             if mark == 0:
                 out, r = decompress_slide(buf, text, r, rows * width)
             else:
+                if size != rows * width:
+                    raise TlgError(
+                        f"TLG5 原始平面长度不符：块 {b} 平面 {c} size={size}，应为 {rows * width}")
                 out = bytes(buf)
             planes[c][:rows * width] = out
         if pos - start != sizes[b]:
