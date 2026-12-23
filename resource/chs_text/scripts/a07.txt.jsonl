@@ -344,7 +344,7 @@
 {"script": "a07.txt.scn", "scene": 10, "label": "*a07_4_a", "row": 6, "speaker": null, "name": null, "text": "必须得冷静下来。", "plain": [], "flag": 64}
 {"script": "a07.txt.scn", "scene": 10, "label": "*a07_4_a", "row": 7, "speaker": "都", "name": "都", "text": "「啊……对不起。\\n　看我一个人在这里兴奋的……」", "plain": ["「啊……对不起。　看我一个人在这里兴奋的……」", "「啊……对不起。　看我一个人在这里兴奋的……」"], "flag": 80}
 {"script": "a07.txt.scn", "scene": 10, "label": "*a07_4_a", "row": 8, "speaker": "翔", "name": "翔", "text": "「诶？　啊，没事的」", "plain": [], "flag": 64}
-{"script": "a07.txt.scn", "scene": 10, "label": "*a07_4_a", "row": 9, "speaker": null, "name": null, "text": "因为我突然的沉默不语，让九条她感到不安了吧。\\九条的道歉让我感到微妙的焦躁，想办法遮掩过去。", "plain": ["因为我突然的沉默不语，让九条她感到不安了吧。\\九条的道歉让我感到微妙的焦躁，想办法遮掩过去。", "因为我突然的沉默不语，让九条她感到不安了吧。\\九条的道歉让我感到微妙的焦躁，想办法遮掩过去。"], "flag": 64}
+{"script": "a07.txt.scn", "scene": 10, "label": "*a07_4_a", "row": 9, "speaker": null, "name": null, "text": "因为我突然的沉默不语，让九条她感到不安了吧。\\n九条的道歉让我感到微妙的焦躁，想办法遮掩过去。", "plain": ["因为我突然的沉默不语，让九条她感到不安了吧。九条的道歉让我感到微妙的焦躁，想办法遮掩过去。", "因为我突然的沉默不语，让九条她感到不安了吧。九条的道歉让我感到微妙的焦躁，想办法遮掩过去。"], "flag": 64}
 {"script": "a07.txt.scn", "scene": 11, "label": "*a07_4_b", "row": 0, "speaker": null, "name": null, "text": "为了演示自己的羞涩与动摇，耸了耸肩露出一丝苦笑。", "plain": [], "flag": 80}
 {"script": "a07.txt.scn", "scene": 11, "label": "*a07_4_b", "row": 1, "speaker": null, "name": null, "text": "%p-1;%fＭＳ ゴシック;――%p;%fuser;我能够前进。", "plain": [], "flag": 64}
 {"script": "a07.txt.scn", "scene": 11, "label": "*a07_4_b", "row": 2, "speaker": null, "name": null, "text": "可应该让她那么做吗。", "plain": [], "flag": 64}

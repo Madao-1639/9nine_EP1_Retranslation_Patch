@@ -35,7 +35,7 @@
 
 ## 7. 逻辑行数一致不等于可翻译位置一致：还要看控制码
 
-症状：行数、场景标签、选择支都对得上，但民汉正文的 `\\n` 比官方日文少 498 处、ruby 少 3 处（简中重排段落）。
+简中重排后换行比日文少 495 处，ruby 少 3 处，见 `resource/verify/report.json`。仅统计完整标记会遗漏残缺的换行符、未闭合的字体指令和半角百分号。用 `script/verify_plain.py` 检查去除标记后剩余的字符，同时检查语料内的纯文本。
 ⇒ 规则：控制码守恒按「产物 == 民汉源」判定，与日文的差异只作提示（原 `script/verify_roundtrip.py` 报 508 行提示，该脚本随三轨路径一并删除）。
 
 ## 8. 民汉源本身有缺口，缺口不是 bug
@@ -112,7 +112,7 @@
 * ruby 的基字跨度是 **N+1**（N 是 `[よみ,N]` 的第二参数，不是基字总数）：`[しろみつがわ,3]白巳津川` → 读音 7 字、基字 3 字 = 3+1。
 * arity 的触发条件是「正文含行内标记」，不是「有 `\n`」：jp 2444 个 arity-4 = 2395 含换行 + 49 只含控制码。
 
-⇒ 规则：改这类“格式语义”先用**官方数据当 oracle** 反推（`tool/mdf.plain_variants()` 对 4839 个 arity-4 块命中 4839/4839，含 100 个带控制码的块；回归脚本 `script/verify_plain.py`），再改代码；不要根据旧注释/字段名推。同时：**不要自作聪明加“arity 必须与正文标记匹配”的闸**——官方 `cn` 的 arity 与民汉译文标记并不对应（330 行 cn 有 plain 而 sc 正文无标记、56 行相反），第 4 块只能搁抄 cn。
+用 `script/verify_plain.py` 对照官方文本验证 `tool/mdf.plain_variants()`，共 4,839 个四槽语言块，其中 100 个带控制码。简中语言块沿用繁中块的槽数。在当前 `resource/chs_text` 中，有 327 行含纯文本槽但简中正文无标记，另有 56 行正好相反。
 
 ### 8.12 UI 文案有一半是「烘死的位图」，不在 ini/txt 里
 
@@ -230,6 +230,12 @@ TLG6 的参考实现（GARbro `ImageTLG.cs` 的 `ReadV6`）里有两处**不是�
 
 ⇒ 规则：**移植这类「表驱动 + 隐含前置变换」的解码器时，先找一个能逐像素对拍的参考实现**（本项目用 GARbro 的 `TlgFormat.Read` 经 PowerShell 调 .NET，8~17 张跨页样本逐像素比对），再谈优化。只比对「图看起来对不对」会漏掉块状色斑这种系统性错误。
 
+### 18.1 TLG5 压缩平面的固定缓冲与「无收益仍写压缩」
+
+旧编码器对每个平面无条件写 `mark=0` + LZSS 流，即使压缩后比原长更大。解码器能解这种流（像素完全正确），但 krkrz 的 `TVPLoadTLG5` 把压缩平面读进固定大小的 `inbuf`（`blockheight * width + 10`，`LoadTLG.cpp` L84），`size` 超过它就 `ReadBuffer` 堆溢出（本作 `message_sc.pimg` 有 27 个无收益平面，其中 15 个超过缓冲上限、最多越界 29 字节），表现为运行一段时间后在图形/音频/脚本等无关路径随机崩溃。只验证像素往返发现不了这类问题。
+
+写入端规则（`SaveTLG5.cpp` L364-L384）：试压前 `Store()` 滑窗，`wrote < inp` 才写 `mark=0`；否则 `Restore()` 并写 `mark=1` 原始平面。解码端对 `mark=1` 的平面不推进滑窗，所以编码端回退时也必须保留试压前的滑窗与游标。判据：`script/verify_ui_sc.py` 的 `check_tlg5()`（21 个 PIMG / 37 张 TLG5 / 2,032 个平面全部通过），见 `acceptance-criteria.md` §5.5。
+
 ## 19. Enigma Virtual Box：两个 offset 基准与一个「回退 1 字节」
 
 民汉补丁（第 4/5 作）用 EVB 打包，重写解析器时踩了两处：
@@ -240,3 +246,12 @@ TLG6 的参考实现（GARbro `ImageTLG.cs` 的 `ReadV6`）里有两处**不是�
 ⇒ 规则：跨载体（外部包 / exe 内嵌）的格式**两种都要测**，并且**用全量哈希对拍**，不要抽查前几个文件——第 1 个文件在小偏移处，偏移错 0x43 万也可能刚好落在某个文件中间而「看起来正常」。本项目最终判据：3 个真实包 650 个文件与 `evbunpack` 逐个 sha256 一致。
 
 另有一个「不要写没人验证过的解码器」的教训：`stored_size != original_size` 的 EVB 条目是分块 aPLib 压缩，本项目接触的全部真实包压缩条目数都是 **0**，所以 `tool/evb.py` **故意不实现** aPLib（遇到就抛 `EvbError` + TODO）。写一个没有真实样本的解压器，错了会静默产出坏文件，比直接报错糟得多。
+
+## 20. 运行期探针的启动/判据坑（外挂式方案复验时踩到的）
+
+1. **Steam 在跑时直接启动 exe 会 `exit 53`**（SteamStub 拒掉非 Steam 启动），游戏根本不开窗；要么先 `taskkill steam.exe` 再直启，要么从 Steam 启动。排查时先用 `tasklist | findstr steam.exe` 确认状态，别把 `53` 当归档损坏。
+2. **`Start-Process -PassThru` 的 `HasExited`/`ExitCode` 不可信**：SteamStub 的前置进程先退（`53`），真正的游戏进程后起。判活一律用 `Get-Process` / 枚举窗口（`EnumWindows` 比截图可靠），别信 `$p.HasExited`。
+3. **`System.exit()` 是最可靠的「执行到了」判据**：比 `System.inform` 早（initialize 阶段窗口还没建就能用），比落盘可靠。正对照：同一段 payload 放进 `steam.xp3` 的钩子后游戏立刻退出；放进 `video/*.tjs` 则毫无反应。
+4. **TJS2 匿名函数体内的 `function w(s){}` 再调用会报 `Member "w" does not exist`**（本作实测，运行期报错弹窗）；探针里直接用字符串拼接，不要嵌套具名函数。
+5. **`new TextStream(path, "")` 落盘探针在本作两次运行都无文件产出**（原因未定，异常又被 `catch` 吞了）；探针只用 `System.inform` / `System.exit()` / 故意语法错误三类。
+6. **看代码别只看路径解析**：`getPlacedPath` 能命中不代表生效时机对（§8.8），松散 `video/*.tjs` 能被列出也不代表它赢过 `data.xp3`（§7.2）。

@@ -440,7 +440,46 @@ UI 文案与剧情脚本走**两套完全不同**的通路，别混着排查。
 
 ⇒ 结论：**当前唯一可控的注入点是 `main/custom.tjs` 末尾的 `steam_r18hack.tjs`**，比它更早的位置要么不归我们控制、要么会崩。字体因此保持**松散 `font/`**，`patch3.xp3` 只装 scn。
 
-## 7. 安装 / 卸载
+## 7. 免改原生归档的外挂式方案（机制 + 排除结论）
+
+一种**完全不碰 xp3** 的做法：往游戏根目录丢一个 `video/` 目录（`video/envscript.tjs` + `video/_patch/{scn,main,font}`），靠引擎自己的松散脚本 hook 生效。本节记录其机制拆解、在本作的复验结果，以及为什么本作不成立。
+
+### 7.1 这种做法的机制拆解
+
+| 环节 | 内容 |
+|---|---|
+| 落点 | `video/`：官方 `system/Initialize.tjs` 注册的 autopath（反汇编 0x290：`Storages.addAutoPath(System.exePath + "video/")`），所以放在 `video/` 的松散文件可以被**裸名请求**命中 |
+| 入口 | `envscript.tjs`：由引擎/框架**按裸名执行**的脚本，且 `data.xp3` 里没有同名文件 → 松散 `video/envscript.tjs` 就是干净的注入点 |
+| 生效 | 该脚本运行期 `addAutoPath(System.exePath + "video/_patch/…")`；注册时间晚于官方 `data.xp3` 的子域，所以覆盖压得住官方（判据见 §3） |
+| 语言 | 不新增轨道：把 `main/default.tjs` 换成**源码版**并把 `multiLangParamsMap.cn` 的 `menu_caption` 改成 `&Simplified Chinese`，即**复用 `cn` 轨**（`resource/official_tjs/main/default.tjs` 是字节码，改不了，只能整文件源码覆盖） |
+| 交付 | 36 个松散 `*.scn`（约 30 MB）+ 三个 `SourceHanSans` OTF + 若干 `main/*.ini|txt`；卸载 = 删 `video/` |
+
+### 7.2 本作复验：机制不在、优先级也不允许
+
+1. **名字不存在**：`envscript.tjs` 在本作既不是引擎脚本也不是 data 条目。反汇编 `system/Initialize.tjs`（1650 行，`tool/tjs2.py`）只有两个裸名 hook —— `Override.tjs`（0x2649，`Storages.isExistentStorage` → `KAGLoadScript`，无条件）与 `AfterInit.tjs`（0x3221，在 `first.ks` 之前，无条件）；`data.xp3` 的 943 条 `hnfn` 里「env*」只有 `main/envinit.tjs`。
+2. **同名 key 被官方占满**：本作 data 里已经存在 `sysscn/Override.tjs`、`sysscn/AfterInit.tjs`、`main/envinit.tjs`、`main/Config.tjs`、`sysscn/first.ks` —— 外挂式方案的「hook 名」在本作全被占用。
+3. **覆盖需要更晚注册**：`tjs2/tjsHashSearch.h` 的 `tTJSHashTable::AddWithHash` 对同名 key 是**覆盖赋值**（同 key 后加入的 path 赢，§3 的实测也是这个语义），而 `video/` 是 initialize 里注册的**第一个** autopath（0x290），`data.xp3` 的子域全在它之后注册 ⇒ 只要 data 里有同名文件，`video/` 那份必输（实测与本节第 4 条一致）。
+4. **实测（带正对照）**：在 `<游戏目录>/video/` 下依次放 `Config.tjs`（语法垃圾）、`AfterInit.tjs`（`System.exit()`）、`Override.tjs`、`first.ks`（垃圾），四次启动全部**无任何效果**（正常进标题）；而把同样的 `System.exit()` 放进 `steam.xp3` 的钩子，游戏立刻退出 ⇒ 探针有效、`video/` 这条路在本作不成立。
+
+⇒ 结论：**外挂式（完全不动原生归档）在本作不可行**。要让松散覆盖赢，注册必须晚于 `data.xp3` 的子域，而「晚于」只能靠一个已被引擎执行的注入点去注册 —— 又回到 §4 的 `steam.xp3`。这一点与 §6.1 的既有结论一致（唯一可控注入点 = `steam_r18hack.tjs`）。
+
+复跑要点：启动前先确认 `Steam` 是否在跑（在跑时直接启动 exe 会被 SteamStub 挡成 `exit 53`，见 `lessons-learned.md` §20）；判据用 `System.exit()` / 弹窗 / 窗口标题，不要用 `TextStream` 落盘（本作实测不产文件）。
+
+### 7.3 两种形态对照
+
+| 维度 | 外挂式（免改原生归档） | 本作（`steam.xp3` hook） |
+|---|---|---|
+| 原生文件 | 完全不动（`steam.xp3` 保持官方） | 替换 `steam.xp3`（备份 `steam.xp3.orig`），其余只读 |
+| 成立前提 | 存在一个**引擎按裸名执行、且 data 里没有同名**的脚本 | 存在一个**引擎/框架执行、且命名合法**的脚本（`steam.tjs` → `steam_r18hack.tjs`） |
+| 本作可用性 | ✗（hook 名全被占，优先级也输） | ✓ |
+| 更新粒度 | 每个 scn / 每个 UI 文件都是独立松散文件；`main/default.tjs` 整文件源码覆盖，游戏一改版就得重新对齐 | 语料打一个 `patch3.xp3`（12 MB）；`steam.xp3` 只「转发 + 逐槽位注册 + 加载 `<slot>_boot.tjs`」，不再改动（§4.1） |
+| 语言轨 | 复用 `cn` 轨（覆盖式，官方繁中被替换掉） | 新增第 4 轨 `sc`，官方 jp/en/cn 一个字节不动（§5） |
+| 玩家侧操作 | 复制 / 删除 `video/` 目录 | 备份 + 替换 `steam.xp3`、放 `patch3.xp3` 与 `font/` |
+| 游戏更新风险 | `steam.xp3` 更新无影响 | 游戏更新若重置 `steam.xp3`，需重新安装补丁 |
+
+* 凡是「游戏自己提供同名文件」的东西（`main/default.tjs`、`syslangtext_*.ini`、`scn/*`），外挂式只有**更晚注册**才赢；本作没有免费 hook 名，所以这条路线不成立，但它的两个前提值得记住：**（a）落点目录必须是官方已注册的 autopath；（b）hook 名必须是 data 里没有的裸名**。
+
+## 8. 安装 / 卸载
 
 * 安装：把官方 `steam.xp3` 改名 `steam.xp3.orig`（备份），复制 `releases/steam.xp3` + `releases/patch3.xp3` 进游戏目录，再把 `releases/font/` 整目录复制成 `<游戏目录>/font/`。
 * 日常更新：只替换 `patch3.xp3`。

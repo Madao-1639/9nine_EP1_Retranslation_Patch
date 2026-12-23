@@ -19,7 +19,7 @@
 {"script": "a05.txt.scn", "scene": 0, "label": "*start", "row": 18, "speaker": null, "name": null, "text": "不知为何，现在只要是九条不打工的日子，都会来这里做饭。", "plain": ["不知为何，现在只要是九条不打工的日子，都会来这里做饭。", "不知为何，现在只要是九条不打工的日子，都会来这里做饭。"], "flag": 72}
 {"script": "a05.txt.scn", "scene": 0, "label": "*start", "row": 19, "speaker": null, "name": null, "text": "九条之前说过%p-1;%fＭＳ ゴシック;――", "plain": [], "flag": 72}
 {"script": "a05.txt.scn", "scene": 0, "label": "*start", "row": 20, "speaker": "都", "name": "都", "text": "「总是去便利店买便当或去外面吃饭的话，我担心你营养的均衡。」", "plain": ["「总是去便利店买便当或去外面吃饭的话，我担心你营养的均衡。」", "「总是去便利店买便当或去外面吃饭的话，我担心你营养的均衡。」"], "flag": 80}
-{"script": "a05.txt.scn", "scene": 0, "label": "*start", "row": 21, "speaker": null, "name": null, "text": "%p-1;%fＭＳ ゴシック;――%p;%fuser就这样。", "plain": [], "flag": 64}
+{"script": "a05.txt.scn", "scene": 0, "label": "*start", "row": 21, "speaker": null, "name": null, "text": "%p-1;%fＭＳ ゴシック;――%p;%fuser;就这样。", "plain": [], "flag": 64}
 {"script": "a05.txt.scn", "scene": 0, "label": "*start", "row": 22, "speaker": null, "name": null, "text": "看来九条她不愿对我这极不协调的饮食生活置之不理啊。", "plain": [], "flag": 88}
 {"script": "a05.txt.scn", "scene": 0, "label": "*start", "row": 23, "speaker": null, "name": null, "text": "而且，还说是算作平日承蒙我关照的回礼。", "plain": [], "flag": 72}
 {"script": "a05.txt.scn", "scene": 0, "label": "*start", "row": 24, "speaker": null, "name": null, "text": "其实我并不记得有帮助过她什么，所以本想拒绝来着……。", "plain": ["其实我并不记得有帮助过她什么，所以本想拒绝来着……。", "其实我并不记得有帮助过她什么，所以本想拒绝来着……。"], "flag": 72}

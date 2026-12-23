@@ -20,6 +20,8 @@
 - 被改过的标签层现在都是 **TLG5**（v1.3.2 起），同页**背景 chunk 仍是 TLG6**。背景不动，但**要看它时能看**：`tool/tlg.py` 的 `decode()` 自动判型（TLG5/TLG6/`TLG0.0\0sds` 外壳），不需要 GARbro 转码。
 - 容器版本不用调用方关心：`tool/pimg.py` 的 `open_pimg()` 按 PSB v2/v3 自动分派，返回同一套接口（民汉 20 张是 v2，官方与 `conf_lang_sc.pimg` 是 v3）。
 
+改过的标签层必须符合 `file-formats.md` §5.1 的平面写入规则：压缩无收益时写 `mark=1` 原始数据并保留试压前的滑窗状态，由 `script/verify_ui_sc.py` 的 `check_tlg5()` 校验。
+
 ### 1.1 先定位：这句话到底在哪张图上
 
 1. 先在 `resource/ui_sc/main/*.ini|txt`（`syslangtext`、`help_conf`、`help_exch`）里搜关键词——**搜不到**就说明它是烘死的位图；

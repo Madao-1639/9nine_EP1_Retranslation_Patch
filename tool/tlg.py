@@ -23,10 +23,7 @@ TLG 是 krkr **引擎级**格式，不是任何一部游戏专属。同一份实
     a 平面：acc3 += a                        -> out_A = (acc3 + prev_A)
 
 acc* 每行从 0 开始累加，prev_* 是上一行还原后的同列值（首行按 0 处理）。LZSS 的
-4096 字节滑窗在整张图的所有块、所有平面之间**连续**复用。
-
-已知怪癖：GARbro 的首行分支把 alpha 直接写成 0xff（忽略 a 平面），这里照搬，
-encode 时也会生成与之自洽的数据（首行 alpha 值不回读）。
+4096 字节滑窗在压缩平面间连续复用。原样写出的平面不推进滑窗。
 
 ## TLG6 编码（Golomb + 30 种 MED/AVG 预测器）
 
@@ -233,6 +230,9 @@ def _decode5(data: bytes) -> "Image":
             if mark == 0:
                 out, r = decompress_slide(buf, text, r, rows * width)
             else:
+                if size != rows * width:
+                    raise TlgError(
+                        f"TLG5 原始平面长度不符：块 {b} 平面 {c} size={size}，应为 {rows * width}")
                 out = bytes(buf)
             planes[c][:rows * width] = out
         if pos - start != sizes[b]:
@@ -677,8 +677,7 @@ def encode(width: int, height: int, rgba: bytes, *, kind: str = KIND_TLG5,
       需要 Golomb 编码器 + 30 种预测器的**选取搜索**，成本远大于收益。要原样替换某张
       TLG6，请直接复用原字节（解码再编码会改变格式）。
 
-    **注意**：解码端把图像首行的 alpha 固定成 0xff（GARbro/TVP 的实现），所以首行的
-    alpha 目标值必须给 0xff，否则往返不成立。
+    仅在压缩后严格变短时使用 LZSS，等长或更长时使用原始平面。
     """
     if kind != KIND_TLG5:
         raise TlgError(
@@ -708,7 +707,7 @@ def encode(width: int, height: int, rgba: bytes, *, kind: str = KIND_TLG5,
                 p = row_off + x * 4
                 R, G, B, A = rgba[p], rgba[p + 1], rgba[p + 2], rgba[p + 3]
                 if first:
-                    # 解码端首行：B/G/R 从 0 累加，alpha 硬写 0xff
+                    # 首行各通道均从 0 累加。
                     pr = pg = pb = 0
                 else:
                     q = prev + x * 4
@@ -730,9 +729,15 @@ def encode(width: int, height: int, rgba: bytes, *, kind: str = KIND_TLG5,
                 i_a = (c_a - acc_a) & 0xFF
                 acc_a = c_a
                 planes[3][o + x] = i_a
-        for c in range(colors):
-            payload, r = compress_slide_simple(bytes(planes[c]), text, r)
-            bodies += bytes([0]) + struct.pack("<I", len(payload)) + payload
+        for plane in planes:
+            # 原样写出的平面不参与解码端滑窗，试压时保留旧状态。
+            trial = text.copy()
+            payload, next_r = compress_slide_simple(bytes(plane), trial, r)
+            if len(payload) < len(plane):
+                mark, text, r = 0, trial, next_r
+            else:
+                mark, payload = 1, plane
+            bodies += struct.pack("<BI", mark, len(payload)) + payload
         sizes.append(len(bodies) - start)
         y_blk += rows
 

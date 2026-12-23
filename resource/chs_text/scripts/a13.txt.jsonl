@@ -50,7 +50,7 @@
 {"script": "a13.txt.scn", "scene": 0, "label": "*start", "row": 49, "speaker": null, "name": null, "text": "里面巧克力蛋糕和奶酪蛋糕各一个。", "plain": [], "flag": 64}
 {"script": "a13.txt.scn", "scene": 0, "label": "*start", "row": 50, "speaker": "翔", "name": "翔", "text": "「想吃哪个？」", "plain": [], "flag": 64}
 {"script": "a13.txt.scn", "scene": 0, "label": "*start", "row": 51, "speaker": "都", "name": "都", "text": "「翔君你先选吧。」", "plain": [], "flag": 64}
-{"script": "a13.txt.scn", "scene": 0, "label": "*start", "row": 52, "speaker": "翔", "name": "翔", "text": "「再见……」", "plain": [], "flag": 64}
+{"script": "a13.txt.scn", "scene": 0, "label": "*start", "row": 52, "speaker": "翔", "name": "翔", "text": "「那我就……」", "plain": [], "flag": 64}
 {"script": "a13.txt.scn", "scene": 0, "label": "*start", "row": 53, "speaker": null, "name": null, "text": "我选了奶酪蛋糕，九条则拿了剩下的巧克力蛋糕。", "plain": [], "flag": 64}
 {"script": "a13.txt.scn", "scene": 0, "label": "*start", "row": 54, "speaker": null, "name": null, "text": "“我开动了”双手合十祷告完毕后，我们拿起叉子。", "plain": [], "flag": 64}
 {"script": "a13.txt.scn", "scene": 0, "label": "*start", "row": 55, "speaker": "都", "name": "都", "text": "「突然过来，真不好意思呢。」", "plain": [], "flag": 64}
@@ -651,7 +651,7 @@
 {"script": "a13.txt.scn", "scene": 2, "label": "*a13_1_b", "row": 307, "speaker": null, "name": null, "text": "不清楚。", "plain": [], "flag": 72}
 {"script": "a13.txt.scn", "scene": 2, "label": "*a13_1_b", "row": 308, "speaker": null, "name": null, "text": "既然，都说可以。", "plain": [], "flag": 72}
 {"script": "a13.txt.scn", "scene": 2, "label": "*a13_1_b", "row": 309, "speaker": null, "name": null, "text": "既然她也说了，再来一发也可以的话……。", "plain": [], "flag": 72}
-{"script": "a13.txt.scn", "scene": 2, "label": "*a13_1_b", "row": 310, "speaker": "翔", "name": "翔", "text": "「再见……」", "plain": [], "flag": 72}
+{"script": "a13.txt.scn", "scene": 2, "label": "*a13_1_b", "row": 310, "speaker": "翔", "name": "翔", "text": "「那我就……」", "plain": [], "flag": 72}
 {"script": "a13.txt.scn", "scene": 2, "label": "*a13_1_b", "row": 311, "speaker": "都", "name": "都", "text": "「嗯……按你喜欢的，来吧」", "plain": [], "flag": 72}
 {"script": "a13.txt.scn", "scene": 2, "label": "*a13_1_b", "row": 312, "speaker": null, "name": null, "text": "『按我喜欢的来』", "plain": [], "flag": 72}
 {"script": "a13.txt.scn", "scene": 2, "label": "*a13_1_b", "row": 313, "speaker": null, "name": null, "text": "这话让我心跳加速头晕目眩。", "plain": [], "flag": 72}
